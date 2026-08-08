@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: nitc-marketplace
+    name: nitc-marketspace
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt

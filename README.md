@@ -1,4 +1,4 @@
-# NITC Marketplace Full Stack
+# NITC MarketSpace Full Stack
 
 A compact FastAPI + PostgreSQL marketplace with one backend file and one frontend file.
 

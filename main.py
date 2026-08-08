@@ -26,7 +26,7 @@ class Product(Base):
 class Order(Base):
     __tablename__='orders'; id:Mapped[int]=mapped_column(primary_key=True); product_id:Mapped[int]=mapped_column(ForeignKey('products.id')); buyer_id:Mapped[int]=mapped_column(ForeignKey('users.id')); seller_id:Mapped[int]=mapped_column(ForeignKey('users.id')); quantity:Mapped[int]=mapped_column(Integer,default=1); unit_price:Mapped[float]=mapped_column(Float,default=0); amount:Mapped[float]=mapped_column(Float); platform_fee:Mapped[float]=mapped_column(Float,default=0); payment_method:Mapped[str]=mapped_column(String(20),default='UPI'); payment_status:Mapped[str]=mapped_column(String(20),default='Pending'); status:Mapped[str]=mapped_column(String(20),default='Pending'); stock_restored:Mapped[bool]=mapped_column(Boolean,default=False); created_at:Mapped[datetime]=mapped_column(DateTime,default=datetime.utcnow); updated_at:Mapped[datetime]=mapped_column(DateTime,default=datetime.utcnow); product:Mapped[Product]=relationship(); buyer:Mapped[User]=relationship(foreign_keys=[buyer_id]); seller:Mapped[User]=relationship(foreign_keys=[seller_id])
 Base.metadata.create_all(engine)
-app=FastAPI(title='NITC Marketplace',version='1.1.0')
+app=FastAPI(title='NITC MarketSpace',version='1.1.0')
 CATEGORIES={'Night Cravings':['Chocolate','Chips','Juices'],'Engineering Stuffs':['A4 Sheets','Mini Drafter','Old Electronic Stuffs','Stationaries'],'Second-hand Stuffs':['Pillow','Mats','Mattresses','Suitcases']}
 def db():
     s=SessionLocal()
@@ -50,7 +50,7 @@ def seller(u:User=Depends(current)):
 def user_json(u): return {'id':u.id,'name':u.name,'email':u.email,'phone':u.phone,'role':u.role}
 def product_json(p): return {'id':p.id,'title':p.title,'category':p.category,'subcategory':p.subcategory,'condition':p.condition,'price':p.price,'description':p.description,'image_data':p.image_data,'featured':p.featured,'approved':p.approved,'active':p.active,'quantity':p.quantity,'sold_out':p.quantity<=0,'seller_id':p.seller_id,'seller_name':p.seller.name,'created_at':p.created_at.isoformat()}
 def order_json(o): return {'id':o.id,'product_id':o.product_id,'product_title':o.product.title,'quantity':o.quantity,'unit_price':o.unit_price,'amount':o.amount,'platform_fee':o.platform_fee,'payment_method':o.payment_method,'payment_status':o.payment_status,'status':o.status,'buyer_id':o.buyer_id,'buyer_name':o.buyer.name,'buyer_phone':o.buyer.phone,'seller_id':o.seller_id,'seller_name':o.seller.name,'seller_phone':o.seller.phone,'created_at':o.created_at.isoformat()}
-class Register(BaseModel): name:str=Field(min_length=2,max_length=80); email:EmailStr; phone:str=Field(min_length=8,max_length=20); password:str=Field(min_length=10,max_length=128); role:str=Field(pattern='^(buyer|seller)$')
+class Register(BaseModel): name:str=Field(min_length=2,max_length=80); email:EmailStr; phone:str=Field(min_length=8,max_length=20); password:str=Field(min_length=10,max_length=128); role:str=Field(default='buyer',pattern='^(buyer|seller)$')
 class Login(BaseModel): email:EmailStr; password:str
 class OrderCreate(BaseModel): product_id:int; quantity:int=Field(ge=1,le=99); payment_method:str=Field(pattern='^(UPI|Cash)$')
 class StatusUpdate(BaseModel): status:Optional[str]=None; payment_status:Optional[str]=None
@@ -149,4 +149,4 @@ def overview(_:User=Depends(admin),s:Session=Depends(db)):
     return {'metrics':{'users':s.scalar(select(func.count()).select_from(User)),'products':sum(p.active and p.approved for p in products),'pending_approval':sum(p.active and not p.approved for p in products),'orders':len(orders),'gross_value':sum(o.amount for o in orders if o.status!='Cancelled'),'potential_fees':sum(o.platform_fee for o in orders if o.status=='Completed')},'orders':[order_json(o) for o in orders],'products':[product_json(p) for p in products if p.active]}
 app.mount('/static',StaticFiles(directory=os.path.join(BASE_DIR,'static')),name='static')
 @app.get('/')
-def root(): return FileResponse(os.path.join(BASE_DIR,'static','index.html'))
+def root(): return FileResponse(os.path.join(BASE_DIR,'static','index.html'),headers={'Cache-Control':'no-store, no-cache, must-revalidate, max-age=0'})
