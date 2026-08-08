@@ -1,4 +1,4 @@
-# NITC Marketplace Full Stack
+# NITC MarketSpace Full Stack
 
 A compact FastAPI + PostgreSQL marketplace with one backend file and one frontend file.
 
@@ -26,7 +26,7 @@ cp .env.example .env
 uvicorn main:app --reload
 ```
 
-Open http://127.0.0.1:8000. The default local admin is `admin@nitc.local` / `ChangeMeNow123!`. Change it before deployment.
+Open http://127.0.0.1:8000. The default local admin is `admin@nitcmarketplace.com` / `ChangeMeNow123!`. Change it before deployment.
 
 ## Free deployment, low effort
 
@@ -69,3 +69,20 @@ Start with featured listings and sponsorships. Do not enforce transaction fees u
 - Move images to object storage when volume grows
 - Add privacy policy, terms, prohibited-items policy and grievance contact
 - Use a payment provider only after business and compliance review
+
+## Listing approval and inventory workflow
+
+- Registration requires choosing a Buyer or Seller account.
+- Only Seller and Admin accounts can access or call the listing API.
+- New seller listings begin as pending and remain private until an admin approves them.
+- Sellers provide available quantity from 1 to 999.
+- Buyers select quantity in the product-detail modal.
+- Stock is decremented when an order is created and restored once if that order is cancelled.
+- Quantity zero remains visible as Sold Out and further orders are rejected.
+- Recommended image: 1200 x 900 pixels, 4:3 ratio, centered product, plain background, JPG/PNG/WebP under 1.5 MB.
+
+## Free email OTP registration
+
+Registration is two-step: profile submission sends a six-digit email OTP, and the account is created only after the OTP is verified. Codes expire after 5 minutes, allow at most 5 incorrect attempts, and cannot be resent more than once per minute.
+
+For a small beta, use Gmail SMTP with a Google App Password. Enable 2-Step Verification on the sender Google account, create an App Password, and configure these Render environment variables: `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_USER`, `SMTP_PASSWORD`, and `SMTP_FROM`. Never commit an App Password to GitHub.
